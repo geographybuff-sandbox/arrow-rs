@@ -1,0 +1,13 @@
+[package]
+name="probe"
+version="0.1.0"
+edition="2021"
+[workspace]
+[features]
+ap=["serde_json/arbitrary_precision"]
+[dependencies]
+arrow-json={path="/tmp/tree/arrow-json"}
+arrow-schema={path="/tmp/tree/arrow-schema"}
+arrow-cast={path="/tmp/tree/arrow-cast"}
+arrow-array={path="/tmp/tree/arrow-array"}
+serde_json="1"
