@@ -1,6 +1,12 @@
 #!/bin/bash
+# bench.sh default|functions|blocks : the last two only move the machine code (alignment of functions to 64, of blocks to 32 bytes)
 # Decoder::serialize: instructions per row (callgrind) and time per row, all binaries in one job, random order
 set -eu
+case ${1:-default} in
+  functions) export RUSTFLAGS="-Cllvm-args=-align-all-functions=6";;
+  blocks) export RUSTFLAGS="-Cllvm-args=-align-all-nofallthru-blocks=5";;
+esac
+echo "code placement: ${1:-default}, RUSTFLAGS=${RUSTFLAGS:-}"
 here=$(cd "$(dirname "$0")" && pwd); mkdir -p /tmp/bin; lscpu | grep 'Model name'; rustc --version; valgrind --version
 for side in main branch no-inline; do
   bash "$here/side.sh" $side; (cd "$here/bench" && cargo build -q --release --locked); cp "$CARGO_TARGET_DIR/release/bench" /tmp/bin/$side
