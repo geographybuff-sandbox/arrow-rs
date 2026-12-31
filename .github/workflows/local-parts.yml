@@ -19,7 +19,7 @@ jobs:
     timeout-minutes: 45
     strategy:
       fail-fast: false
-      matrix: { part: [unit, probe, bench default, bench functions, bench blocks] }
+      matrix: { part: [unit, probe, bench default, placement 1, placement 2, placement 3, placement 4] }
     steps:
       - uses: actions/checkout@v6
         with: { fetch-depth: 0, persist-credentials: false }
@@ -28,8 +28,12 @@ jobs:
           rustup toolchain install 1.101.0 --profile minimal
           git worktree add -q --detach /tmp/tree $BASE
           . /etc/os-release; echo "OS $PRETTY_NAME, $(uname -rm)"; rustc --version
-          if [[ '${{ matrix.part }}' = bench* ]]; then sudo apt-get update -q > /dev/null; sudo apt-get install -qy valgrind > /dev/null; fi
+          if [[ '${{ matrix.part }}' =~ ^(bench|placement) ]]; then sudo apt-get update -q > /dev/null; sudo apt-get install -qy valgrind > /dev/null; fi
       - name: ${{ matrix.part }}
         run: |
           set -- ${{ matrix.part }}
-          bash .github/local-parts/$1.sh ${2:-}
+          if [ $1 = placement ]; then
+            for p in default functions blocks; do bash .github/local-parts/bench.sh $p time-only; done
+          else
+            bash .github/local-parts/$1.sh ${2:-}
+          fi
